@@ -1,0 +1,31 @@
+const express = require('express');
+const path = require('path');
+const cors = require('cors');
+const app = express();
+const port = 4000;
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/', (req, res, next) => {
+  setImmediate(() => { next(new Error('it is an error!')) });
+  // res.send('안녕하세요!222');
+});
+
+app.post('/', (req, res) => {
+  console.log(req.body);
+  res.json(req.body);
+})
+
+app.use('/uploads', require('./routes/uploads'));
+
+app.use((error, req, res, next) => {    // 에러 처리기
+  res.status(error.status || 500);
+  res.send(error.message || '서버에서 에러가 났습니다.');
+})
+
+app.use(express.static(path.join(__dirname, '../uploads')));   // 클라이언트에서 요청하면 uploads 폴더 안에 있는 정적인 파일(이미지)을 제공해주는 미들웨어 등록 & 절대경로 사용
+
+app.listen(port, () => {
+  console.log(`${port}번에서 실행이 되었습니다.`);
+});     // express 앱 실행
