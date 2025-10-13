@@ -33,7 +33,7 @@ const DiaryList = ({ data }) => {
         </select>
         <Button onClick={() => nav("/new")} text={"새 일기 쓰기"} type={"POSITIVE"} />
       </div>
-      <div className="list-wrapper grid grid-cols-2 sm:grid-cols-3 gap-3 pb-2 border-b-2 border-dotted border-gray-200">
+      <div className="list-wrapper grid grid-cols-2 sm:grid-cols-3 gap-3 pb-2">
         {sortedData.map((item) => <DiaryItem key={item.id} {...item} />)}
       </div>
     </div>

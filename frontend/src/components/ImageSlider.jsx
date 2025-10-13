@@ -8,7 +8,7 @@ const ImageSlider = ({images}) => {
         <div key={image}>
           <img src={`${import.meta.env.VITE_SERVER_URL}/${image}`}
             alt={image}
-            className='rounded-md w-40 h-32'
+            className='rounded-md w-[203px] sm:w-[181px] h-32'
           />
         </div>
       ))}

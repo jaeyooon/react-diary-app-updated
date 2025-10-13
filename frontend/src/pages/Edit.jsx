@@ -5,32 +5,14 @@ import Header from "../components/Header";
 import Button from "../components/Button";
 import Editor from "../components/Editor";
 import Swal from "sweetalert2";
+import useDiary from "../hooks/useDiary";
 
 const Edit = () => {
   const params = useParams();
   const nav = useNavigate();    //📌navigate 함수는 컴포넌트가 마운트된 이후에만 동작할 수 있음
   const { onDelete, onUpdate } = useContext(DiaryDispatchContext);
-  const data = useContext(DiaryStateContext);   // 전체 일기 데이터 불러오기
-  const [curDiaryItem, setCurDiaryItem] = useState();   // 현재 일기 데이터 state
-
-  useEffect(() => {
-    const currentDiaryItem = data.find((item) => String(item.id) === String(params.id));
-
-    if (!currentDiaryItem) {
-      Swal.fire({
-        icon: "error",
-        title: "존재하지 않는 일기입니다.",
-        confirmButtonText: "확인",
-        confirmButtonColor: "#0eb1d2",
-      }).then((res) => {
-        if (res.isConfirmed) {
-          nav("/", { replace: true })
-        }
-      })
-    };
-
-    setCurDiaryItem(currentDiaryItem);
-  }, [params.id]);
+  
+  const curDiaryItem = useDiary(params.id);
 
   const onClickDelete = () => {
     Swal.fire({

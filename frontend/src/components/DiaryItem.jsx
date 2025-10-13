@@ -52,7 +52,7 @@ const DiaryItem = ({id, createdDate, images, content}) => {
         <div className="created_date font-bold text-2xl">
           {new Date(createdDate).toLocaleDateString()}
         </div>
-        <div className="content text-lg">{content}</div>
+        <div className="content text-lg">{content.length > 10 ? `${content.slice(0, 10)} ...` : content}</div>
       </div>
       <div className="button_section flex gap-2 justify-between">
         <Button text={"수정"} type={"DEFAULT"} onClick={() => nav(`/edit/${id}`)} />
