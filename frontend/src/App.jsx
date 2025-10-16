@@ -1,5 +1,5 @@
 import './App.css'
-import { useReducer, useRef, createContext } from 'react';
+import { useReducer, useRef, createContext, useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import New from './pages/New';
@@ -7,42 +7,39 @@ import Diary from './pages/Diary';
 import Notfound from './pages/Notfound';
 import Edit from './pages/Edit';
 
-const mockData = [
-  {
-    id: 1,
-    createdDate: new Date("2025-06-23").getTime(),
-    images: [],
-    content: "1번 일기 내용",
-  },
-  {
-    id: 2,
-    createdDate: new Date("2025-06-22").getTime(),
-    images: [],
-    content: "2번 일기 내용",
-  },
-  {
-    id: 3,
-    createdDate: new Date("2025-07-05").getTime(),
-    images: [],
-    content: "3번 일기 내용",
-  },
-];
-
 function reducer(state, action) {
+  let nextState;
+
   switch (action.type) {
+    case 'INIT':
+      return action.data;
     case 'CREATE':
-      return [action.data, ...state];
+      {
+        nextState = [action.data, ...state];
+        break;
+      }
     case 'UPDATE':
-      return state.map((item) =>
-        String(item.id) === String(action.data.id)
-          ? action.data
-          : item
-      );
+      {
+        nextState = state.map((item) =>
+          String(item.id) === String(action.data.id)
+            ? action.data
+            : item
+        );
+        break;
+      }
     case 'DELETE':
-      return state.filter((item) => String(item.id) !== String(action.id));
+      {
+        nextState = state.filter(
+          (item) => String(item.id) !== String(action.id)
+        );
+        break;
+      }
     default:
       return state;
   }
+
+  localStorage.setItem("diary", JSON.stringify(nextState));   // 로컬 스토리지에 변경된 데이터 보관
+  return nextState;
 };
 
 export const DiaryStateContext = createContext();
@@ -50,8 +47,38 @@ export const DiaryStateContext = createContext();
 export const DiaryDispatchContext = createContext();
 
 function App() {
-  const [data, dispatch] = useReducer(reducer, mockData);
-  const idRef = useRef(4);
+  const [isLoading, setIsLoading] = useState(true);   // App 컴포넌트의 일기 데이터 state의 초기값이 설정되기 이전까지 isLoading state의 값을 통해 pages 컴포넌트들은 렌더링되지 않고 데이터 로딩중이라는 페이지가 렌더링되도록 설정
+  const [data, dispatch] = useReducer(reducer, []);
+  const idRef = useRef(0);
+
+  useEffect(() => {
+    const storedData = localStorage.getItem("diary");   // 저장된 일기 데이터 꺼내옴(문자열 형태로 저장되어 있음)
+    if (!storedData) {
+      setIsLoading(false);
+      return;
+    }
+
+    const parsedData = JSON.parse(storedData);    // 문자열 형태로 저장되어있는 데이터를 객체 형태로 변환
+    if (!Array.isArray(parsedData)) {   // parsedData가 배열이 아닐 때의 예외처리
+      setIsLoading(false);
+      return;
+    }
+
+    let maxId = 0;
+    parsedData.forEach((item) => {
+      if (Number(item.id) > maxId) {
+        maxId = Number(item.id)
+      }
+    })
+
+    idRef.current = maxId + 1;    // 새로운 일기가 생성될 때에도 기존의 일기 데이터의 id 값과 겹치지 않도록!
+
+    dispatch({
+      type: "INIT",
+      data: parsedData,
+    });
+    setIsLoading(false);
+  }, []);
 
   // 새로운 일기 추가
   const onCreate = (createdDate, images, content) => {
@@ -87,6 +114,10 @@ function App() {
       id,
     });
   };
+
+  if (isLoading) {
+    return <div>데이터 로딩중입니다 ...</div>;
+  }
   
   return (
     <>

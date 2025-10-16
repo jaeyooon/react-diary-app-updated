@@ -3,7 +3,7 @@ import { Carousel } from 'react-responsive-carousel';
 
 const ImageSlider = ({images}) => {
   return (
-    <Carousel autoPlay showThumbs={false} infiniteLoop>
+    <Carousel className="w-[203px] sm:w-[181px]" autoPlay showThumbs={false} infiniteLoop>
       {images.map(image => (
         <div key={image}>
           <img src={`${import.meta.env.VITE_SERVER_URL}/${image}`}

@@ -32,7 +32,7 @@ const DiaryItem = ({id, createdDate, images, content}) => {
 
   
   return (
-    <div className="DiaryItem m-auto">
+    <div className="DiaryItem flex flex-col items-center">
       <div
         onClick={() => nav(`/diary/${id}`)}
         className="img_section"
@@ -54,7 +54,7 @@ const DiaryItem = ({id, createdDate, images, content}) => {
         </div>
         <div className="content text-lg">{content.length > 10 ? `${content.slice(0, 10)} ...` : content}</div>
       </div>
-      <div className="button_section flex gap-2 justify-between">
+      <div className="button_section w-[203px] flex justify-between py-1.5 sm:w-[181px]">
         <Button text={"수정"} type={"DEFAULT"} onClick={() => nav(`/edit/${id}`)} />
         <button onClick={onClickDelete} className="cursor-pointer px-2">
           <HiOutlineTrash className="text-2xl text-sky-700" />

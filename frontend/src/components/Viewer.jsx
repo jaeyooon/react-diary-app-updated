@@ -1,4 +1,4 @@
-import ImageSlider from "./ImageSlider";
+import ImageSliderViewer from "./ImageSliderViewer";
 
 const Viewer = ({images, content}) => {
 
@@ -10,9 +10,9 @@ const Viewer = ({images, content}) => {
     <div className="Viewer">
       <section className="img_section w-full mb-[50px] flex flex-col items-center text-center">
         <h4 className="text-xl font-bold m-4">오늘 하루 n 컷</h4>
-        <div className="w-[220px]">
+        <div>
           {images.length !== 0 ?
-            <ImageSlider images={images} />
+            <ImageSliderViewer images={images} />
           :
             <div className="rounded-md w-[220px] h-32 bg-amber-100 flex items-center justify-center">
             <p className="text-[18px]">{randomIcon}</p>
