@@ -6,11 +6,13 @@ import Button from "../components/Button";
 import Editor from "../components/Editor";
 import Swal from "sweetalert2";
 import useDiary from "../hooks/useDiary";
+import usePageTitle from "../hooks/usePageTitle";
 
 const Edit = () => {
   const params = useParams();
   const nav = useNavigate();    //📌navigate 함수는 컴포넌트가 마운트된 이후에만 동작할 수 있음
   const { onDelete, onUpdate } = useContext(DiaryDispatchContext);
+  usePageTitle(`${params.id}번 일기 수정`);
   
   const curDiaryItem = useDiary(params.id);
 

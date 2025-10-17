@@ -9,7 +9,7 @@ app.use(express.json());
 
 app.get('/', (req, res, next) => {
   setImmediate(() => { next(new Error('it is an error!')) });
-  // res.send('안녕하세요!222');
+  res.send('Express on Vercel');
 });
 
 app.post('/', (req, res) => {
@@ -29,3 +29,5 @@ app.use(express.static(path.join(__dirname, '../uploads')));   // 클라이언�
 app.listen(port, () => {
   console.log(`${port}번에서 실행이 되었습니다.`);
 });     // express 앱 실행
+
+module.exports = app;

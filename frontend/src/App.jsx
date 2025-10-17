@@ -49,7 +49,7 @@ export const DiaryDispatchContext = createContext();
 function App() {
   const [isLoading, setIsLoading] = useState(true);   // App 컴포넌트의 일기 데이터 state의 초기값이 설정되기 이전까지 isLoading state의 값을 통해 pages 컴포넌트들은 렌더링되지 않고 데이터 로딩중이라는 페이지가 렌더링되도록 설정
   const [data, dispatch] = useReducer(reducer, []);
-  const idRef = useRef(0);
+  const idRef = useRef(1);
 
   useEffect(() => {
     const storedData = localStorage.getItem("diary");   // 저장된 일기 데이터 꺼내옴(문자열 형태로 저장되어 있음)
@@ -64,7 +64,7 @@ function App() {
       return;
     }
 
-    let maxId = 0;
+    let maxId = 1;
     parsedData.forEach((item) => {
       if (Number(item.id) > maxId) {
         maxId = Number(item.id)
