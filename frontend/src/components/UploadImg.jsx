@@ -9,14 +9,10 @@ const uploadImage = ({ images, onImageChange }) => {
   const handleDrop = async (files) => {
     let formData = new FormData();
 
-    const config = {
-      header: { 'content-type': 'multipart/form-data' }
-    };
-
     formData.append('file', files[0]);
 
     try {
-      const response = await axiosInstance.post('/uploads/image', formData, config)
+      const response = await axiosInstance.post('/uploads/image', formData)
       onImageChange([...images, response.data.fileName]);   // 원래 있던 이미지에 추가를 해줌
     } catch (error) {
       console.error(error);

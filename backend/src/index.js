@@ -32,7 +32,7 @@ app.use((error, req, res, next) => {    // 에러 처리기
   res.send(error.message || '서버에서 에러가 났습니다.');
 })
 
-app.use(express.static(path.join(__dirname, '../uploads')));   // 클라이언트에서 요청하면 uploads 폴더 안에 있는 정적인 파일(이미지)을 제공해주는 미들웨어 등록 & 절대경로 사용
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));   // 클라이언트에서 요청하면 uploads 폴더 안에 있는 정적인 파일(이미지)을 제공해주는 미들웨어 등록 & 절대경로 사용
 
 app.listen(port, () => {
   console.log(`${port}번에서 실행이 되었습니다.`);
