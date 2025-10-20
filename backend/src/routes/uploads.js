@@ -16,9 +16,10 @@ const upload = multer({ storage: storage }).single('file')
 router.post('/image', async (req, res, next) => {
   upload(req, res, err => {
     if (err) {
-      return req.status(500).send(err);
+      console.error('Multer upload error:', err);
+      return next(err); // 에러 핸들러로 전달
     }
-    return res.json({ fileName: res.req.file.filename })
+    return res.json({ fileName: req.file.filename })
   })
 })
 
