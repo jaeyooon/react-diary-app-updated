@@ -1,11 +1,10 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const port = 4000;
 
 // CORS
 const cors = require('cors');
-const FRONTEND_ORIGIN = 'https://my-diary-ten.vercel.app';
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN;
 
 app.use(cors({
   origin: FRONTEND_ORIGIN,
@@ -29,13 +28,14 @@ app.post('/', (req, res) => {
   res.json(req.body);
 })
 
-app.listen(port, () => {
-  console.log(`${port}번에서 실행이 되었습니다.`);
-});     // express 앱 실행
-
 app.use((error, req, res, next) => {    // 에러 처리기
   res.status(error.status || 500);
   res.send(error.message || '서버에서 에러가 났습니다.');
 })
+
+const port = process.env.PORT || 4000;
+app.listen(port, () => {
+  console.log(`${port}번에서 실행이 되었습니다.`);
+});     // express 앱 실행
 
 module.exports = app;
