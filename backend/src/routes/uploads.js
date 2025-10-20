@@ -28,6 +28,7 @@ router.post('/image', async (req, res, next) => {
       console.error('Multer upload error:', err);
       return next(err); // 에러 핸들러로 전달
     }
+    if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
     return res.json({ fileName: req.file.filename })
   })
 })
