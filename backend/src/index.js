@@ -5,8 +5,13 @@ const app = express();
 const port = 4000;
 
 // CORS
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
-app.use(cors({ origin: FRONTEND_ORIGIN }));
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN;
+
+app.use(cors({
+  origin: FRONTEND_ORIGIN,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true
+}));
 
 app.use(express.json());
 
