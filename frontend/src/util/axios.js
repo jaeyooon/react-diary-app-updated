@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_SERVER_URL
+  baseURL: import.meta.env.PROD ?
+    '' : 'http://localhost:4000'
 })
 
 export default axiosInstance;
