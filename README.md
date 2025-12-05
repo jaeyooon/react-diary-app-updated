@@ -1,4 +1,12 @@
 ### 🌻 리액트 일기장(업데이트)  
+<div align=center> 
+  <img src="https://img.shields.io/badge/JavaScript-yellow?style=for-the-badge&logo=javascript&logoColor=white"> 
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=white">
+  <img src="https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=Vite&logoColor=white">
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white">
+</div>
+
 - 이미지 업로드를 포함한 일기 추가, 수정, 삭제, 상세보기 기능
 - 월별 일기 데이터 정렬(최신순 / 오래된 순)
 - 웹 스토리지 이용하여 일기 데이터 보관
@@ -11,7 +19,7 @@
 
 > 📌 frontend 폴더는 Vercel 이용하여 배포 & backend 폴더는 Render를 이용하여 배포하였습니다.   
 > 👉 https://react-my-diary.vercel.app/   
-> - 이미지 업로드 기능을 추가하였으나 배포 환경에서는 제대로 작동하지 않아 배포 전의 프로젝트 최종 코드를 커밋하였습니다.
+> ✅이미지 업로드 기능을 추가하였으나 배포 환경에서는 제대로 작동하지 않아 배포 전의 프로젝트 최종 코드를 커밋하였습니다.
 - 배포 환경이 아닌 **로컬 환경에서의 이미지 업로드를 포함한 일기 추가, 수정, 상세보기 예시**는 아래와 같습니다.
   - 이미지를 포함한 일기 추가 및 상세보기<br><br/>
     ![Image](https://github.com/user-attachments/assets/4985afd0-b6e3-419a-803e-e34f1aa0b546) 
