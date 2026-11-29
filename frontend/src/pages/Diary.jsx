@@ -9,9 +9,10 @@ import usePageTitle from "../hooks/usePageTitle";
 const Diary = () => {
   const params = useParams();
   const nav = useNavigate();
-  usePageTitle(`${params.id}번 일기`);
-
   const curDiaryItem = useDiary(params.id);
+  usePageTitle(
+    curDiaryItem ? `${getStringedDate(new Date(curDiaryItem.createdDate))} 일기` : "일기 보기"
+  );
   
   if (!curDiaryItem) {
     return <div>데이터 로딩중...!</div>

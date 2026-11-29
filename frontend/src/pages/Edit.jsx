@@ -7,12 +7,13 @@ import Editor from "../components/Editor";
 import Swal from "sweetalert2";
 import useDiary from "../hooks/useDiary";
 import usePageTitle from "../hooks/usePageTitle";
+import { showErrorAlert } from "../util/show-error-alert";
 
 const Edit = () => {
   const params = useParams();
   const nav = useNavigate();    //📌navigate 함수는 컴포넌트가 마운트된 이후에만 동작할 수 있음
   const { onDelete, onUpdate } = useContext(DiaryDispatchContext);
-  usePageTitle(`${params.id}번 일기 수정`);
+  usePageTitle("일기 수정하기");   // id가 DB에서 만든 긴 문자열이라 제목에서는 사용하지 않음
   
   const curDiaryItem = useDiary(params.id);
 
@@ -25,11 +26,15 @@ const Edit = () => {
       confirmButtonColor: "#0eb1d2",
       confirmButtonText: "확인",
       cancelButtonText: "취소",
-    }).then((res) => {
-      if (res.isConfirmed) {
-        onDelete(params.id);
+    }).then(async (res) => {
+      if (!res.isConfirmed) return;
+      try {
+        await onDelete(params.id);
         nav("/", { replace: true });
-      };
+      } catch (error) {
+        console.error(error);
+        showErrorAlert("일기를 삭제하지 못했어요.");
+      }
     });
   };
 
@@ -41,15 +46,19 @@ const Edit = () => {
       confirmButtonColor: "#0eb1d2",
       confirmButtonText: "확인",
       cancelButtonText: "취소",
-    }).then((res) => {
-      if (res.isConfirmed) {
-        onUpdate(
+    }).then(async (res) => {
+      if (!res.isConfirmed) return;
+      try {
+        await onUpdate(
           params.id,
           input.createdDate.getTime(),    // 타임스탬프 형식으로 변환
           input.images,
           input.content
         );
         nav('/', { replace: true });
+      } catch (error) {
+        console.error(error);
+        showErrorAlert("일기를 수정하지 못했어요.");
       }
     });
   };

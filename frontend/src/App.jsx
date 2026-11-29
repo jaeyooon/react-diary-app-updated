@@ -1,45 +1,32 @@
 import './App.css'
-import { useReducer, useRef, createContext, useEffect, useState } from 'react';
+import { useReducer, createContext, useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import New from './pages/New';
 import Diary from './pages/Diary';
 import Notfound from './pages/Notfound';
 import Edit from './pages/Edit';
+import axiosInstance from './util/axios';
 
 function reducer(state, action) {
-  let nextState;
-
   switch (action.type) {
     case 'INIT':
       return action.data;
     case 'CREATE':
-      {
-        nextState = [action.data, ...state];
-        break;
-      }
+      return [action.data, ...state];
     case 'UPDATE':
-      {
-        nextState = state.map((item) =>
-          String(item.id) === String(action.data.id)
-            ? action.data
-            : item
-        );
-        break;
-      }
+      return state.map((item) =>
+        String(item.id) === String(action.data.id)
+          ? action.data
+          : item
+      );
     case 'DELETE':
-      {
-        nextState = state.filter(
-          (item) => String(item.id) !== String(action.id)
-        );
-        break;
-      }
+      return state.filter(
+        (item) => String(item.id) !== String(action.id)
+      );
     default:
       return state;
   }
-
-  localStorage.setItem("diary", JSON.stringify(nextState));   // 로컬 스토리지에 변경된 데이터 보관
-  return nextState;
 };
 
 export const DiaryStateContext = createContext();
@@ -47,68 +34,46 @@ export const DiaryStateContext = createContext();
 export const DiaryDispatchContext = createContext();
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);   // App 컴포넌트의 일기 데이터 state의 초기값이 설정되기 이전까지 isLoading state의 값을 통해 pages 컴포넌트들은 렌더링되지 않고 데이터 로딩중이라는 페이지가 렌더링되도록 설정
+  const [isLoading, setIsLoading] = useState(true);   // 서버에서 일기 데이터를 불러오기 전까지 pages 컴포넌트들은 렌더링되지 않고 데이터 로딩중이라는 페이지가 렌더링되도록 설정
+  const [loadError, setLoadError] = useState(false);
   const [data, dispatch] = useReducer(reducer, []);
-  const idRef = useRef(1);
 
   useEffect(() => {
-    const storedData = localStorage.getItem("diary");   // 저장된 일기 데이터 꺼내옴(문자열 형태로 저장되어 있음)
-    if (!storedData) {
-      setIsLoading(false);
-      return;
-    }
-
-    const parsedData = JSON.parse(storedData);    // 문자열 형태로 저장되어있는 데이터를 객체 형태로 변환
-    if (!Array.isArray(parsedData)) {   // parsedData가 배열이 아닐 때의 예외처리
-      setIsLoading(false);
-      return;
-    }
-
-    let maxId = 1;
-    parsedData.forEach((item) => {
-      if (Number(item.id) > maxId) {
-        maxId = Number(item.id)
-      }
-    })
-
-    idRef.current = maxId + 1;    // 새로운 일기가 생성될 때에도 기존의 일기 데이터의 id 값과 겹치지 않도록!
-
-    dispatch({
-      type: "INIT",
-      data: parsedData,
-    });
-    setIsLoading(false);
+    axiosInstance.get('/diaries')   // DB에 저장된 일기 데이터 불러오기
+      .then((res) => {
+        dispatch({
+          type: "INIT",
+          data: res.data,
+        });
+      })
+      .catch((error) => {
+        console.error(error);
+        setLoadError(true);
+      })
+      .finally(() => setIsLoading(false));
   }, []);
 
-  // 새로운 일기 추가
-  const onCreate = (createdDate, images, content) => {
-    // 새로운 일기 추가하는 기능
+  // 새로운 일기 추가 (id는 DB에서 생성)
+  const onCreate = async (createdDate, images, content) => {
+    const res = await axiosInstance.post('/diaries', { createdDate, images, content });
     dispatch({
       type: "CREATE",
-      data: {
-        id: idRef.current++,
-        createdDate,
-        images,
-        content,
-      },
+      data: res.data,
     });
   };
 
   // 기존 일기 수정
-  const onUpdate = (id, createdDate, images, content) => {   // 수정에 필요한 데이터들
+  const onUpdate = async (id, createdDate, images, content) => {   // 수정에 필요한 데이터들
+    const res = await axiosInstance.put(`/diaries/${id}`, { createdDate, images, content });
     dispatch({
       type: "UPDATE",
-      data: {
-        id,
-        createdDate,
-        images,
-        content
-      }
+      data: res.data,
     });
   };
 
   // 기존 일기 삭제
-  const onDelete = (id) => {
+  const onDelete = async (id) => {
+    await axiosInstance.delete(`/diaries/${id}`);
     dispatch({
       type: "DELETE",
       id,
@@ -118,7 +83,11 @@ function App() {
   if (isLoading) {
     return <div>데이터 로딩중입니다 ...</div>;
   }
-  
+
+  if (loadError) {
+    return <div>일기 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>;
+  }
+
   return (
     <>
       <DiaryStateContext.Provider value={data}>

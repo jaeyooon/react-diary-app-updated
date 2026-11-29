@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { DiaryDispatchContext } from "../App";
 import ImageSlider from "./ImageSlider";
 import Swal from "sweetalert2";
+import { showErrorAlert } from "../util/show-error-alert";
 
 const DiaryItem = ({id, createdDate, images, content}) => {
   const nav = useNavigate();
@@ -19,9 +20,13 @@ const DiaryItem = ({id, createdDate, images, content}) => {
       confirmButtonColor: "#0eb1d2",
       confirmButtonText: "확인",
       cancelButtonText: "취소",
-    }).then((res) => {
-      if (res.isConfirmed) {
-        onDelete(id);
+    }).then(async (res) => {
+      if (!res.isConfirmed) return;
+      try {
+        await onDelete(id);
+      } catch (error) {
+        console.error(error);
+        showErrorAlert("일기를 삭제하지 못했어요.");
       }
     })
   };

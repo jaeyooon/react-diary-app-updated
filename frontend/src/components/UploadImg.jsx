@@ -2,24 +2,30 @@ import React from 'react';
 import Dropzone from 'react-dropzone';
 import { LuImageUp } from "react-icons/lu";
 import axiosInstance from '../util/axios';
+import { getImageUrl } from '../util/get-image-url';
 import { HiOutlineBellAlert } from "react-icons/hi2";
+import Swal from "sweetalert2";
 
 const uploadImage = ({ images, onImageChange }) => {
   
   const handleDrop = async (files) => {
+    if (files.length === 0) return;
+
     let formData = new FormData();
-
-    const config = {
-      header: { 'content-type': 'multipart/form-data' }
-    };
-
-    formData.append('file', files[0]);
+    formData.append('file', files[0]);    // Content-Type(multipart/form-data)은 axios가 자동으로 설정
 
     try {
-      const response = await axiosInstance.post('/uploads/image', formData, config)
+      const response = await axiosInstance.post('/uploads/image', formData)
       onImageChange([...images, response.data.fileName]);   // 원래 있던 이미지에 추가를 해줌
     } catch (error) {
       console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "이미지 업로드에 실패했어요.",
+        text: typeof error.response?.data === 'string' ? error.response.data : '',
+        confirmButtonColor: "#0eb1d2",
+        confirmButtonText: "확인",
+      });
     }
   }
 
@@ -33,7 +39,7 @@ const uploadImage = ({ images, onImageChange }) => {
   return (
     <div className='flex flex-col gap-4'>
       
-      <Dropzone onDrop={handleDrop}>
+      <Dropzone onDrop={handleDrop} accept={{ 'image/*': [] }} multiple={false}>
         {({getRootProps, getInputProps}) => (
           <section
             className='h-[100px] rounded-md border-2 border-dashed border-amber-300 flex items-center justify-center'
@@ -55,7 +61,7 @@ const uploadImage = ({ images, onImageChange }) => {
             <div key={image} onClick={() => handleDelete(image)}>
               <img
                 className='min-w-[200px] h-[250px]'
-                src={`${import.meta.env.VITE_SERVER_URL}/${image}`}
+                src={getImageUrl(image)}
                 alt={image}
               />
             </div>
