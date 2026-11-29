@@ -7,8 +7,8 @@ const port = 4000;
 app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res, next) => {
-  setImmediate(() => { next(new Error('it is an error!')) });
+app.get('/', (req, res) => {
+  res.send('Diary API 서버가 정상 동작 중입니다.');
 });
 
 app.post('/', (req, res) => {
